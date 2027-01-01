@@ -50,7 +50,7 @@ void FWaterField::Generate(float Level,float High,float Front,float Peak,float C
         const float ky=2*PI*Bands[j].Lateral/(NY*DY);
         const float omega=FMath::Sqrt(9.81f*FMath::Sqrt(k*k+ky*ky));
         for (int i=0;i<NX;i++)
-            FMath::SinCos(&SinX[j][i],&CosX[j][i],k*i*DX+omega*Clock);
+            FMath::SinCos(&SinX[j][i],&CosX[j][i],k*ColumnX(i)+omega*Clock);
     }
     for (int row=0;row<NY;row++)
     {
@@ -67,7 +67,7 @@ void FWaterField::Generate(float Level,float High,float Front,float Peak,float C
         const float leadOffset=345+42*FMath::Sin(a*4+Clock*.16f);
         for (int i=0;i<NX;i++)
         {
-            const float x=i*DX,d=x-axis;
+            const float x=ColumnX(i),d=x-axis;
             const float offshore=FMath::SmoothStep(30.f,133.f,x);
             // Sharpen the lip and spread out the shoulders and preceding swell.
             const float r=d/(d<0 ? width : 424.f);
@@ -99,13 +99,13 @@ float FWaterField::Wake(float X,float Y) const
 
 float FWaterField::Sample(float X,float Y) const
 {
-    return Bilerp(Height,NX,NY,FMath::Clamp(X/DX,0.f,NX-1.001f),Y/DY)+Wake(X,Y);
+    return Bilerp(Height,NX,NY,Column(X),Y/DY)+Wake(X,Y);
 }
 
 float FWaterField::RiseRate(float X,float Y,float Dt) const
 {
     if (Dt<=0) return 0;
-    const float U=FMath::Clamp(X/DX,0.f,NX-1.001f);
+    const float U=Column(X);
     return (Bilerp(Height,NX,NY,U,Y/DY)-Bilerp(LastHeight,NX,NY,U,Y/DY))/Dt;
 }
 

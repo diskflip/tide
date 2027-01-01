@@ -69,8 +69,10 @@ private:
     enum Phase { High, Retreat, Low, Return };
     int32 Stage = High;
     float Elapsed = 0;
+    float ReturnStart = 0;
     float Clock = 0;
     UPROPERTY(EditAnywhere, Category="Shore") TArray<TObjectPtr<UStaticMesh>> Woodland;
+    UPROPERTY(EditAnywhere, Category="Shore") TArray<TObjectPtr<UStaticMesh>> Wrack;
     void BuildWoodland();
     void BuildShelf();
     float BedHeight(float X, float Y) const;

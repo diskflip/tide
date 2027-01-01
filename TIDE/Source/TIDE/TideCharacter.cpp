@@ -71,6 +71,9 @@ void ATideCharacter::BeginPlay()
     Movement->JumpZVelocity = JumpSpeed;
     CurrentHeight = 119.f;
     Camera->SetFieldOfView(FieldOfView);
+    // Keep the blade framing independent of the world FOV.
+    Camera->SetEnableFirstPersonFieldOfView(true);
+    Camera->SetFirstPersonFieldOfView(96.f);
     Camera->SetRelativeLocation(FVector(0, 0, CurrentHeight - GetCapsuleComponent()->GetScaledCapsuleHalfHeight()));
 }
 
@@ -137,7 +140,7 @@ void ATideCharacter::UpdateSword(float Dt)
         Grip=Sample(&FKeyPose::Grip);
         Angles=Sample(&FKeyPose::Angles);
     }
-    Grip+=FVector(0,Sway,Rise-32*(1-Lift));
+    Grip+=FVector(0,3.f+Sway,Rise-32*(1-Lift));
     FQuat Pose=FRotator(FMath::Lerp(-18.,Angles.X,double(Lift)),Angles.Y,Angles.Z).Quaternion();
     Pose=FRotator(Rise-6*Speed,Sway,0).Quaternion()*Pose;
     Blade->SetRelativeLocationAndRotation(Grip+Pose.GetAxisX()*8,Pose);
@@ -180,7 +183,7 @@ void ATideCharacter::TakeSword()
     Pickup->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     Pickup->SetVisibility(false);
     Blade->SetStaticMesh(Pickup->GetStaticMesh());
-    Blade->SetRelativeLocation(FVector(48,24,-74));
+    Blade->SetRelativeLocation(FVector(48,27,-74));
     bSeated=false;
     if (auto* PC=Cast<APlayerController>(GetController()))
         if (auto* Notice=Cast<ATideNotice>(PC->GetHUD())) Notice->ShowSword();

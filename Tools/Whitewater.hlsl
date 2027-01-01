@@ -22,7 +22,7 @@ float east = Texture2DSampleLevel(OceanGrid,OceanGridSampler,grid+float2(texel.x
 float west = Texture2DSampleLevel(OceanGrid,OceanGridSampler,grid-float2(texel.x,0),0).r;
 float north = Texture2DSampleLevel(OceanGrid,OceanGridSampler,grid+float2(0,texel.y),0).r;
 float south = Texture2DSampleLevel(OceanGrid,OceanGridSampler,grid-float2(0,texel.y),0).r;
-float2 grad = float2((east-west)/12,(north-south)/10);
+float2 grad = float2((east-west)/(p.x<1800 ? 12 : 48),(north-south)/10);
 if(inside>0)
 {
     float2 stepUV = float2(1./192,0);

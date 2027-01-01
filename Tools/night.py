@@ -1,0 +1,32 @@
+"""Author the night sky and align the directional light to the lunar disc."""
+exec((root/'Tools/material_nodes.py').read_text())
+mat=u.load_asset(folder+'/M_OrbitalSky')
+mat.modify()
+M.delete_all_material_expressions(mat)
+y=row=-1150
+inputs=dict(Eye=node('CameraVectorWS'),Clock=node('Time'),
+    Regolith=texture(folder+'/T_Regolith','LINEAR_COLOR'),Silt=texture(folder+'/T_Silt','LINEAR_COLOR'))
+settings=dict(Diameter=55,Elevation=23,Azimuth=11,Rotation=26,Relief=2.8,Contrast=2.02,Haze=.42,Radiance=1.14,Clouds=.13)
+for k,v in settings.items():
+    inputs[k]=node('ScalarParameter',parameter_name=k,default_value=v)
+output(custom(script('OrbitalSky.hlsl'),3,**inputs),'EMISSIVE_COLOR')
+M.layout_material_expressions(mat)
+M.recompile_material(mat)
+A.save_loaded_asset(mat)
+mi=u.load_asset(folder+'/MI_OrbitalSky')
+for k,v in settings.items():
+    assert M.set_material_instance_scalar_parameter_value(mi,k,v)
+M.update_material_instance(mi)
+A.save_loaded_asset(mi)
+sun=u.GameplayStatics.get_actor_of_class(W,u.DirectionalLight)
+sun.modify()
+sun.set_actor_label('Moonlight')
+sun.set_actor_rotation(u.Rotator(pitch=-settings['Elevation'],yaw=settings['Azimuth']+180),False)
+key=sun.get_component_by_class(u.DirectionalLightComponent)
+key.modify()
+key.set_light_color(u.LinearColor(.55,.73,1))
+key.set_intensity(1.39)
+sky=u.GameplayStatics.get_actor_of_class(W,u.SkyLight).get_component_by_class(u.SkyLightComponent)
+sky.modify()
+sky.set_intensity(3.6)
+sky.recapture_sky()

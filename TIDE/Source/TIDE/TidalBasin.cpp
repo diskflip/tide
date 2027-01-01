@@ -1,5 +1,6 @@
 #include "TidalBasin.h"
 #include "TideKeep.h"
+#include "Highlands.h"
 #include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Engine/Texture2D.h"
@@ -134,8 +135,9 @@ float ATidalBasin::BedHeight(float x,float y) const
             + .36f*FMath::PerlinNoise2D({x/5,y/5}))
             * (.24f+.76f*FMath::SmoothStep(3.f,16.f,path));
     }
-    return Headlands(dx,y)+bank-14.f*FMath::SmoothStep(3.f,73.f,across)
+    const float shelf=Headlands(dx,y)+bank-14.f*FMath::SmoothStep(3.f,73.f,across)
         -.036f*FMath::Clamp(across-73.f,0.f,3000.f)+undulation;
+    return Tide::Highlands(dx,y,shelf);
 }
 
 void ATidalBasin::BuildWoodland()
@@ -144,56 +146,102 @@ void ATidalBasin::BuildWoodland()
     FRandomStream rng(1389);
     TArray<TArray<FTransform>> stands;
     stands.SetNum(Woodland.Num());
-    for (int i=-25;i<=28;++i)
-    for (int j=-26;j<=26;++j)
+    for (int i=-40;i<=73;++i)
+    for (int j=-54;j<=54;++j)
     {
-        const float dx = 10*i+rng.FRandRange(-3.6f,3.6f);
-        const float y = 10*j+rng.FRandRange(-3.6f,3.6f);
+        const float dx = 6.6f*i+rng.FRandRange(-2.32f,2.32f);
+        const float y = 6.6f*j+rng.FRandRange(-2.32f,2.32f);
         const float x = dx+820;
-        if (dx*dx+y*y>285*285 || (dx<7 && dx>-71 && FMath::Abs(y)<111)) continue;
+        if (dx*dx+y*y>480*480 || (dx<7 && dx>-71 && FMath::Abs(y)<111)) continue;
         if (FVector2D(x-1140,y-100).Size()<108) continue;
-        if (dx>0 && FMath::Abs(y-Spur(dx))<9) continue;
+        if (dx>0 && dx<322 && FMath::Abs(y-Spur(dx))<6) continue;
         // Open the near sightline from the landing, keeping trees on the rims.
-        if (dx>0 && dx<88 && FMath::Abs(y-.12f*dx)<10+.23f*dx) continue;
+        if (dx>0 && dx<52 && FMath::Abs(y-.12f*dx)<7+.13f*dx) continue;
         const float grove = FMath::PerlinNoise2D({x/49,y/41});
-        if (rng.FRand()>.48f+.65f*grove) continue;
-        const float size = rng.FRandRange(.56f,1.36f);
+        if (rng.FRand()>.68f+.58f*grove) continue;
+        const float size = rng.FRandRange(.43f,1.26f);
         const float width = size*rng.FRandRange(.87f,1.24f);
         const FRotator tilt(rng.FRandRange(-6,6),rng.FRandRange(0,360),rng.FRandRange(-5,5));
         const int species=rng.RandRange(0,Woodland.Num()-1);
+        if (dx>320 && FMath::Abs(y-Tide::ValleyCentre(dx))<6) continue;
         const float z=BedHeight(x,y);
-        if (z<LowLevel-1 || FMath::Abs(BedHeight(x+1,y)-z)>.65f ||
+        if (z<LowLevel-4 || FMath::Abs(BedHeight(x+1,y)-z)>.65f ||
             FMath::Abs(BedHeight(x,y+1)-z)>.65f) continue;
         stands[species].Emplace(tilt,FVector(x,y,z-.24f)*100,FVector(width,width,size));
     }
-    for (int i=0;i<Woodland.Num();++i)
+    // Sparse outer groves follow the lower slopes and leave the summits bare.
+    for (int i=0;i<26000;++i)
     {
-        if (!Woodland[i]) continue;
-        auto* trees=NewObject<UHierarchicalInstancedStaticMeshComponent>(this);
-        trees->SetupAttachment(Bed);
-        trees->SetStaticMesh(Woodland[i]);
-        trees->SetCollisionProfileName(TEXT("BlockAll"));
-        trees->SetCanEverAffectNavigation(false);
-        trees->RegisterComponent();
-        trees->AddInstances(stands[i],false,false,false);
+        const float dx=rng.FRandRange(-2050,2170),y=rng.FRandRange(-1950,1950);
+        const float x=dx+820;
+        if (dx*dx+y*y<480*480 || FMath::PerlinNoise2D({x/132,y/113})<.20f) continue;
+        if (dx>320 && FMath::Abs(y-Tide::ValleyCentre(dx))<6) continue;
+        const float z=BedHeight(x,y);
+        if (z<LowLevel-2 || z>68 || FMath::Abs(BedHeight(x+6,y)-z)>2 ||
+            FMath::Abs(BedHeight(x,y+6)-z)>2) continue;
+        const float size=rng.FRandRange(.73f,1.68f);
+        const FRotator tilt(0,rng.FRandRange(0,360),rng.FRandRange(-9,9));
+        stands[rng.RandRange(0,Woodland.Num()-1)].Emplace(tilt,FVector(x,y,z-.58f)*100,FVector(size));
     }
+    auto plant=[this](UStaticMesh* mesh,const TArray<FTransform>& instances,bool solid)
+    {
+        if (!mesh || instances.IsEmpty()) return;
+        auto* group=NewObject<UHierarchicalInstancedStaticMeshComponent>(this);
+        group->SetupAttachment(Bed);
+        group->SetStaticMesh(mesh);
+        if (solid) group->SetCollisionProfileName(TEXT("BlockAll"));
+        else
+        {
+            group->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            group->SetCullDistances(7000,11000);
+        }
+        group->SetCanEverAffectNavigation(false);
+        group->RegisterComponent();
+        group->AddInstances(instances,false,false,false);
+    };
+    for (int i=0;i<Woodland.Num();++i) plant(Woodland[i],stands[i],true);
+    if (Wrack.IsEmpty()) return;
+
+    // Kelp and broken shell drifts follow submerged contours. Keep the path clear.
+    TArray<TArray<FTransform>> deposits;
+    deposits.SetNum(Wrack.Num());
+    for (int i=0;i<2450;++i)
+    {
+        const float dx=rng.FRandRange(12,242);
+        const float x=820+dx,y=rng.FRandRange(-67,88);
+        const float z=BedHeight(x,y);
+        if (z<LowLevel-1 || z>-36 || FMath::Abs(y-Spur(dx))<2.2f) continue;
+        if (z>LowLevel+5 && rng.FRand()>.24f) continue;
+        const FVector up(BedHeight(x-.5f,y)-BedHeight(x+.5f,y),
+            BedHeight(x,y-.5f)-BedHeight(x,y+.5f),1);
+        if (up.SizeSquared()>1.35) continue;
+        const FQuat rotation=FQuat::FindBetweenNormals(FVector::UpVector,up.GetSafeNormal())
+            *FQuat(FVector::UpVector,FMath::Atan2(up.X,-up.Y)+rng.FRandRange(-.6f,.6f));
+        const float size=rng.FRandRange(.55f,1.34f);
+        deposits[rng.RandRange(0,Wrack.Num()-1)].Emplace(rotation,FVector(x,y,z-.025f)*100,FVector(size));
+    }
+    for (int i=0;i<Wrack.Num();++i) plant(Wrack[i],deposits[i],false);
 }
 
 void ATidalBasin::BuildShelf()
 {
     // One static collision cook. Concentrate vertices along the path of the bore.
     TArray<float> X, Y;
-    for (float x : {-20000.f,-2000.f,-200.f,-30.f}) X.Add(x);
-    for (int i=0; i<=900; ++i) X.Add(i*2.f);
-    for (int i=301;i<=511;i++) X.Add(i*6.f);
-    for (float x : {6000.f,20000.f}) X.Add(x);
-    for (int i=-196; i<=196; ++i)
+    // Retain fine sampling at the gate and coarsen continuously into the ranges.
+    X.Add(-20000);
+    for (int x=-2328;x<420;x+=12) X.Add(x);
+    for (int x=420;x<1404;x+=2) X.Add(x);
+    for (int x=1404;x<1800;x+=6) X.Add(x);
+    for (int x=1800;x<3936;x+=12) X.Add(x);
+    for (int x=3936;x<=6864;x+=24) X.Add(x);
+    X.Add(20000);
+    Y.Add(-20000);
+    for (int y=-2760;y<=2760;)
     {
-        const float d = FMath::Abs(i);
-        Y.Add(FMath::Sign(i)*(d*3.f + .07f*FMath::Square(FMath::Max(0.f,d-85.f))));
+        Y.Add(y);
+        y+=(y< -660 || y>=660) ? 12 : (y< -300 || y>=300) ? 6 : 3;
     }
-    for (float y=1090.f;y<3100.f;y+=24.f) { Y.Insert(-y,0); Y.Add(y); }
-    for (float y : {6000.f,20000.f}) { Y.Insert(-y,0); Y.Add(y); }
+    Y.Add(20000);
 
     TArray<FVector> Points;
     TArray<FVector2D> UV;
@@ -248,7 +296,11 @@ void ATidalBasin::Tick(float Seconds)
     {
         const FKey Keys[] = {EKeys::One,EKeys::Two,EKeys::Three,EKeys::Four};
         for (int i=0; i<4; ++i)
-            if (PC->WasInputKeyJustPressed(Keys[i])) { Stage=i; Elapsed=0; FieldDt=0; }
+            if (PC->WasInputKeyJustPressed(Keys[i]))
+            {
+                ReturnStart=Stage==Low ? FMath::Clamp(Elapsed/Duration[Low],0.f,1.f) : 0;
+                Stage=i; Elapsed=0; FieldDt=0;
+            }
         if (PC->WasInputKeyJustPressed(EKeys::Five) && PC->GetPawn())
         {
             // Restart a repeatable shot on the dry shelf, facing offshore.
@@ -256,6 +308,7 @@ void ATidalBasin::Tick(float Seconds)
             Pawn->GetMovementComponent()->StopMovementImmediately();
             Pawn->TeleportTo(FVector(11200,0,BedHeight(112,0)*100+102),FRotator::ZeroRotator);
             PC->SetControlRotation(FRotator(11,12,0));
+            ReturnStart=1;
             Stage = Return;
             Elapsed = Duration[Return]*.19f;
             Clock = 0;
@@ -263,8 +316,8 @@ void ATidalBasin::Tick(float Seconds)
         }
     }
 #endif
-    // Hold the end of the retreat until a developer explicitly requests the return.
-    if (Stage == Low) Elapsed = 0;
+    // Hold the shoreline at low water while the distant swell gathers.
+    if (Stage == Low) Elapsed=FMath::Min(Elapsed,Duration[Low]);
     UpdateWater(Elapsed/FMath::Max(.1f,Duration[Stage]),Seconds);
 }
 
@@ -273,16 +326,16 @@ void ATidalBasin::UpdateWater(float Progress,float Dt)
     const bool Advancing = Stage==Return;
     const float Level = Stage==High ? HighLevel : Stage==Retreat ?
         FMath::Lerp(HighLevel,LowLevel,FMath::SmoothStep(0.f,1.f,Progress)) : LowLevel;
-    // The offshore ridge is already growing as the seabed emerges. Low tide
-    // ends at the exact height and position where the fast approach starts.
-    const float Growth = Stage==High ? 0.f : Stage==Retreat ? .22f*Progress :
-        Stage==Low ? .22f+.78f*Progress : 1.f;
-    // Travel continuously throughout low water, then run up the shelf.
-    const float Front = 2620.f-1390.f*Growth-(Advancing ? 1730.f*Progress : 0.f);
-    const float Crest = CrestHeight*Growth*FMath::SmoothStep(-500.f,15.f,Front);
+    const float gathered=FMath::SmoothStep(0.f,1.f,Stage==Low ? Progress : Advancing ? ReturnStart : 0.f);
+    const float approach=Advancing ? Progress : 0.f;
+    const float Front=FMath::Lerp(6100.f-800.f*gathered,-500.f,approach);
+    const float Growth=FMath::Lerp(.085f*gathered,1.f,FMath::SmoothStep(.12f,.68f,approach));
+    const float Crest=CrestHeight*Growth*FMath::SmoothStep(-500.f,15.f,Front);
+    // Only the actual return brings the deep water behind the crest.
+    const float offshore=FMath::Lerp(Level,HighLevel,FMath::SmoothStep(.18f,.73f,approach));
     CurrentLevel=Level;
     Drawdown=Stage==Retreat ? 2.4f*FMath::Sin(PI*Progress) : 0;
-    Field.Generate(Level,HighLevel,Front,Crest,Clock,Swell);
+    Field.Generate(Level,offshore,Front,Crest,Clock,Swell);
     auto* PC=GetWorld()->GetFirstPlayerController();
     FVector Eye=FVector::ZeroVector;
     FRotator Rotation;

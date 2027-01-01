@@ -56,8 +56,8 @@ for name in globals().get('targets', ['M_Ocean','M_Shelf']):
         output(custom(script('Headlands.hlsl'),3,Soil=soil,Wet=wet,Shade=shade,Slope=slope,Position=pos,
                       Silt=texture('/Game/Materials/T_Silt','LINEAR_COLOR')),'BASE_COLOR')
         output(custom('return normalize(float3(Slope+Soil.rg*(1-.5*Wet),1));',3,Soil=soil,Slope=slope,Wet=wet),'NORMAL')
-        output(custom('return lerp(lerp(.87,.19+.24*Soil.b,Wet),.64,smoothstep(.29,.79,length(Slope)))+.08*Shade;',1,Wet=wet,Soil=soil,Shade=shade,Slope=slope),'ROUGHNESS')
-        output(custom('return .49*(1-.71*Shade);',1,Shade=shade),'SPECULAR')
+        output(custom('return lerp(lerp(.87,.28+.29*Soil.b,Wet),.64,smoothstep(.29,.79,length(Slope)))+.08*Shade;',1,Wet=wet,Soil=soil,Shade=shade,Slope=slope),'ROUGHNESS')
+        output(custom('return .37*(1-.71*Shade);',1,Shade=shade),'SPECULAR')
     M.layout_material_expressions(mat)
     M.recompile_material(mat)
     result.append(A.save_loaded_asset(mat))

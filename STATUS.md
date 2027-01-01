@@ -29,3 +29,18 @@ Gate watch • Run `python studio.py play` for 1080p Vulkan or `python studio.py
 ## Gate vista
 - A walking ridge descends between tidal channels and layered headlands. The forest thins around the sightline and steep banks (810 instances). Review/Headlands.png shows the landing view.
 - Fixed stale Chaos collision by keying the shelf cook to its actual geometry. Linux build passed. Verified relief traces and walked from the landing to 201 m out in accelerated PIE. Re-seated the stag and verified all three planted hooves. Outer cliffs, full traversal and manual return untested.
+
+## Moonlit crossing
+- The stag is hidden in game with collision off. The low route skirts the last pier on the right. The new high route climbs a twelve-span crossing to the left and meets the low route near the clearing. The bridge is static and uses complex collision.
+- Full moon at 55° apparent diameter and 31° elevation, a luminous star field and one brief meteor per 14-second window. See Review/{Moonrise,Crossing,ShootingStar}.png.
+- Linux build passed. In accelerated PIE, walked both routes from the landing past 250 m and verified the stag is hidden, the full moon and a meteor. Night return tide, performance and packaging untested.
+
+## Repeated inundation
+- The moon grew and turned a once-dry inhabited valley into tidal ground. Moonstones protect the castle. This is story context, shield gameplay remains future work.
+- Offshore grid extends to 6.86 km with 6 m samples through the inner 1.8 km. At low tide the swell builds over 90 seconds about 5 km from the keep. The full crest and high water behind it are reserved for manual return.
+- Verified Linux build and PIE. 5,266 trees with four detail levels, 543 shell and weed deposits, kelp on the crossing and steps. See Review/Drowned.png and Review/FloodWood.png. The ocean material emitted temporary missing-input warnings during regeneration, then recompiled and rendered in PIE. Manual return, full traversal after densification and sustained performance remain untested.
+
+## Highlands
+- Bridge and lanterns removed from Planet. Dimmer, sparser stars, more ambient light, moon elevation 23°. New mountain ranges, clefts and passes extend over roughly 5 × 4.7 km including tidal areas. Review/Highlands.png shows the gate view. No new wildlife species.
+- Linux build passed. Verified the corrected climb from 380 to 475 m in PIE. Outer routes sampled only, full traversal and performance untested.
+- World FOV 96° → 120°, blade FOV held at 96° with grip shifted 3 cm right. Linux build passed. Verified both FOVs and idle position with a temporary PIE equip. Swing not retested.
