@@ -22,3 +22,6 @@ Record each AI tool and what it contributed. For third-party work, include the a
 - 2027-01-01 — OpenAI Codex revised the resting guard and animated the sword along a fixed cutting plane with a separate low recovery.
 - 2027-01-01 — OpenAI Codex corrected the guard tilt and authored the new grip and blade animation in C++.
 - 2027-01-01 — OpenAI Codex retimed the sword swing and added a small camera response on follow-through.
+- 2027-01-01 — OpenAI Codex implemented the single retreat and modeled the Moon Stag from the user's concept image in Blender, including the coat, antlers, fittings and stone. Imported through Unreal MCP with existing TIDE materials and new stag materials. No external models or textures added.
+- 2027-01-01 — OpenAI Codex modeled six bare trees and the upper keep in Blender, implemented the instanced woodland and shelf relief, and placed and tested them via Unreal MCP. Tree materials reuse Rob Tuytel's CC0 Rough Wood listed above with bark tint, grain and a wet tidemark. Castle reuses the existing TIDE masonry and metal materials.
+- 2027-01-01 — OpenAI Codex shaped the headlands, tidal inlets and walking ridge, revised tree placement, authored rock strata using TIDE's existing silt texture and corrected collision caching. Tested through Unreal MCP.

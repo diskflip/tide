@@ -15,3 +15,17 @@ Gate watch • Run `python studio.py play` for 1080p Vulkan or `python studio.py
 - E equips with a fading 2.45 s notice. Left-click after drawing performs a 1.02 s diagonal cut. Verified Linux build, notice, revised grip, swing and return to idle in PIE. Verified offscreen windup, fast cut, camera dip and return to original aim in PIE. See Review/SwordGuard.png. Animation only, no hit detection, damage or hands.
 
 - Git checkpoint on main includes the playable tide, keep, equipment and approved sword swing. Generated engine files, Builds and Review stay local.
+
+## Moon Stag
+- The tide now retreats once and holds low with surface motion. Keys 4 and 5 still trigger a manual return. Linux build passed. PIE still measured low water at 148 game seconds.
+- The white stag stands about 335 m from the gate, slightly right, roughly 290 m tall including antlers. Static pose only. Hunting, moonstone collection and shield restoration remain future work.
+- Verified gate rise, three planted hoof contacts and the view outside in PIE (Review/MoonStag.png). Unreal reported some nearly zero mesh tangents and bi-normals. Close-up shading and performance still need review.
+
+## Drowned woodland
+- Planet now builds six oak, ash and willow variants as instanced trees around the keep, with a winding opening and sculpted sandbanks. Simple trunk collision only. Art/Woodland.blend and Art/HighKeep.blend are the sources.
+- Upper gate towers and a square donjon raise the crown to about 119 m above the sill. High water now starts at +90 m to cover it. Retreat still holds low. The stag clearing and gate foundations retain their original ground heights.
+- Linux build passed. PIE verified 1,005 tree instances after reopening, a sample trunk trace, retreat, gate rise, preserved stag footing and smooth bank shading. See Review/Woodland.png and Review/HighKeep.png. Full traversal, manual swell at +90 m and sustained performance untested.
+
+## Gate vista
+- A walking ridge descends between tidal channels and layered headlands. The forest thins around the sightline and steep banks (810 instances). Review/Headlands.png shows the landing view.
+- Fixed stale Chaos collision by keying the shelf cook to its actual geometry. Linux build passed. Verified relief traces and walked from the landing to 201 m out in accelerated PIE. Re-seated the stag and verified all three planted hooves. Outer cliffs, full traversal and manual return untested.

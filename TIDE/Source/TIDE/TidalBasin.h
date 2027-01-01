@@ -3,9 +3,19 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "WaterField.h"
+#include "ProceduralMeshComponent.h"
 #include "TidalBasin.generated.h"
 
-class UProceduralMeshComponent;
+// UE 5.9 includes the provider's mesh ID in the Chaos derived-data key.
+// A plain procedural mesh supplies an empty ID, even when the seabed changes.
+UCLASS()
+class UTideShelfComponent : public UProceduralMeshComponent
+{
+    GENERATED_BODY()
+public:
+    FString GeometryId;
+    virtual void GetMeshId(FString& OutMeshId) override { OutMeshId=GeometryId; }
+};
 
 UCLASS(Config=Game)
 class ATidalBasin : public AActor
@@ -34,7 +44,7 @@ private:
     TMap<TWeakObjectPtr<UPrimitiveComponent>,FVector> Hulls;
     float CurrentLevel=0, Drawdown=0, FieldDt=0;
     void FloatHulls(float Dt);
-    UPROPERTY(VisibleAnywhere) TObjectPtr<UProceduralMeshComponent> Bed;
+    UPROPERTY(VisibleAnywhere) TObjectPtr<UTideShelfComponent> Bed;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UProceduralMeshComponent> Surface;
     UPROPERTY(VisibleAnywhere) TObjectPtr<class UExponentialHeightFogComponent> DepthFog;
     UPROPERTY(VisibleAnywhere) TObjectPtr<class UPostProcessComponent> Underwater;
@@ -60,6 +70,8 @@ private:
     int32 Stage = High;
     float Elapsed = 0;
     float Clock = 0;
+    UPROPERTY(EditAnywhere, Category="Shore") TArray<TObjectPtr<UStaticMesh>> Woodland;
+    void BuildWoodland();
     void BuildShelf();
     float BedHeight(float X, float Y) const;
     void UpdateWater(float Progress,float Dt);

@@ -2,14 +2,18 @@
 at=u.AssetToolsHelpers.get_asset_tools()
 folder='/Game/Keep'
 result=[]
-paths=list((root/'Exports').glob('SM_*.fbx'))+list((root/'Builds').glob('stone_block_wall_*.jpg'))+list((root/'Builds').glob('cobblestone_floor_001_*.jpg'))
-paths+=list((root/'Builds').glob('rough_wood_*.jpg'))
+paths=globals().get("import_paths")
+if paths is None:
+    paths=list((root/'Exports').glob('SM_*.fbx'))+list((root/'Builds').glob('stone_block_wall_*.jpg'))+list((root/'Builds').glob('cobblestone_floor_001_*.jpg'))
+    paths+=list((root/'Builds').glob('rough_wood_*.jpg'))
 for path in paths:
-    if u.EditorAssetLibrary.does_asset_exist(folder+'/'+path.stem): continue
+    replace=path==globals().get("reimport_fbx")
+    if not replace and u.EditorAssetLibrary.does_asset_exist(folder+'/'+path.stem): continue
     task=u.AssetImportTask()
     task.filename=str(path)
     task.destination_path=folder
     task.automated=True
+    task.replace_existing=replace
     if path.suffix=='.fbx':
         opt=u.FbxImportUI()
         opt.set_editor_property('import_materials',False)
