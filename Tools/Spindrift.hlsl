@@ -1,0 +1,22 @@
+// A wind-driven density field at three different depths along the front.
+float3 p = Position*.01;
+float t = Weather.y;
+float layer = Layer.x;
+float floorZ = -14-.036*clamp(p.x-73,0,3000);
+float span = max(1,Weather.x+Tide.w-floorZ);
+float height = (p.z-floorZ)/span;
+float2 plane = float2(p.y,p.z)+layer*float2(145,69);
+float2 uv = plane+float2(t*2.3,-t*(2.1+layer));
+float3 eddy = Texture2DSample(Mist,MistSampler,uv/283).rgb-.5;
+float3 wisps = Texture2DSample(Mist,MistSampler,(uv+eddy.xy*13)/69-t*.023).rgb-.5;
+float grains = Texture2DSample(Mist,MistSampler,(uv+wisps.xy*1.8)/16).b-.5;
+float textureDensity = .45+eddy.y+.73*wisps.x+.42*grains;
+float top = 1+.14*sin(.024*p.y+t*.39);
+float center = layer<.5 ? .045 : layer<1.5 ? .35 : top-.12;
+float width = layer<.5 ? .11 : layer<1.5 ? .31 : .245;
+float z = (height-center-.28*width*eddy.x)/width;
+float density = saturate(textureDensity+.14-.5*z*z);
+float fade = smoothstep(1,16,abs(p.x-Camera.x*.01))*smoothstep(2,30,Tide.w);
+float sun = saturate(.32+height*.63+.3*wisps.g+.4*eddy.g);
+float3 col = lerp(float3(.28,.34,.36),float3(.96,.95,.92),sun);
+return float4(col,density*fade*(layer<.5 ? .78 : layer<1.5 ? .34 : .63));

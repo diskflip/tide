@@ -3,7 +3,19 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/GameModeBase.h"
+#include "GameFramework/HUD.h"
 #include "TideCharacter.generated.h"
+
+UCLASS()
+class ATideNotice : public AHUD
+{
+    GENERATED_BODY()
+public:
+    void DrawHUD() override;
+    void ShowSword() { EquippedAt=GetWorld()->GetTimeSeconds(); }
+private:
+    double EquippedAt=-10;
+};
 
 UCLASS()
 class ATideGameMode : public AGameModeBase
@@ -21,6 +33,7 @@ public:
     ATideCharacter();
     void BeginPlay() override;
     void Tick(float DeltaSeconds) override;
+    void CalcCamera(float Dt,FMinimalViewInfo& View) override;
     void SetupPlayerInputComponent(UInputComponent* Input) override;
 
 private:
@@ -37,5 +50,13 @@ private:
     UPROPERTY(Config) float FieldOfView;
     UPROPERTY(Config) float MouseSensitivity;
     UPROPERTY(Config) float OpeningPitch;
+    UPROPERTY() TObjectPtr<class UStaticMeshComponent> Blade;
+    void TakeSword();
+    void UpdateSword(float Dt);
+    static constexpr float SwingDuration=1.02f;
+    float SwingTime=SwingDuration;
+    float DrawTime=0;
+    float Stride=0;
+    bool bSeated = true;
     float CurrentHeight = 0;
 };

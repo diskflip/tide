@@ -7,3 +7,18 @@ Record each AI tool and what it contributed. For third-party work, include the a
 - 2027-01-01 — OpenAI Codex implemented TIDE's controller, configuration, shaders, texture processing and level through Unreal MCP.
 - Moon data from [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720/), NASA Goddard Scientific Visualization Studio, Ernie Wright (USRA), LRO LROC and LOLA teams. NASA public-use imagery under [NASA media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/). Tools/fields.py converts lroc_color_16bit_srgb_4k.tif and ldem_16_uint.tif into packed grayscale and slope channels. TIDE supplies the lighting and coloration.
 - UE 5.9 BasicShapes Cube and Sphere from Epic Games, used under the [Unreal Engine EULA](https://www.unrealengine.com/eula/unreal) with custom materials and scale.
+
+- 2027-01-01 — OpenAI Codex implemented the coastal shelf, tidal controller, mouse correction, materials, wind spectrum and in-editor verification via Unreal MCP. No music or effects added.
+- Epic Games [Water plugin](https://dev.epicgames.com/documentation/en-us/unreal-engine/water-system-in-unreal-engine), UE 5.9, [Unreal Engine EULA](https://www.unrealengine.com/eula/unreal). The ocean samples the unmodified T_WaterFlow_01_Foam_Tiled texture for foam.
+- 2027-01-01 — OpenAI Codex added the tidal bore profile, layered spray, procedural mist texture and replay shortcut. Verified through Unreal MCP.
+- 2027-01-01 — OpenAI Codex replaced the breaking surge with a continuous swell, updated its light transmission and verified the 60-second cycle through Unreal MCP.
+- 2027-01-01 — OpenAI Codex implemented the shared travelling wave field, local ripple simulation, Chaos buoyancy and water shading. Temporary PIE checks used the existing Epic cube.
+- 2027-01-01 — OpenAI Codex increased wave scale, refined the water field and shading, and added moving sunlight occlusion to the shelf.
+- 2027-01-01 — OpenAI Codex created the fortress geometry in Blender (Art/Keep.blend), materials, gate and dry chamber integration, with Unreal MCP for placement and verification.
+- Poly Haven [Stone Block Wall](https://polyhaven.com/a/stone_block_wall) by Amal Kumar and [Cobblestone Floor 001](https://polyhaven.com/a/cobblestone_floor_001) by Rob Tuytel, [CC0](https://polyhaven.com/license). Used 2K color and DirectX normal maps with custom tiling, tint and roughness.
+- 2027-01-01 — OpenAI Codex created the upper fortress, barracks, watchman and gear in Blender (Art/Watch.blend), animated port silhouettes, runoff and departure logic. Original warning synthesized offline using CMU Flite's Scottish English AWB voice bundled with UE 5.9, with pitch, filtering and echoes applied in FFmpeg. No music.
+- 2027-01-01 — OpenAI Codex modeled the original arming sword and trestle in Blender (Art/Sword.blend), authored UE materials and implemented first-person pickup. Table uses Rob Tuytel's [Rough Wood](https://polyhaven.com/a/rough_wood) under [CC0](https://polyhaven.com/license), with tinted 2K albedo and DirectX normal maps.
+- 2027-01-01 — OpenAI Codex implemented the grip and diagonal cut animation, temporary equip notice and steel material refinements using existing project assets.
+- 2027-01-01 — OpenAI Codex revised the resting guard and animated the sword along a fixed cutting plane with a separate low recovery.
+- 2027-01-01 — OpenAI Codex corrected the guard tilt and authored the new grip and blade animation in C++.
+- 2027-01-01 — OpenAI Codex retimed the sword swing and added a small camera response on follow-through.

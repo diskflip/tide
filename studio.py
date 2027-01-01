@@ -89,6 +89,8 @@ def launch():
         stop("No project found.")
     if matches:
         args.append(str(matches[0]))
+        if sys.argv[1] == "editor" and os.environ.get("TIDE_MCP_PORT"):
+            args.append(f"-ModelContextProtocolPort={int(os.environ['TIDE_MCP_PORT'])}")
         if sys.argv[1] == "play":
             args.extend(["-game", "-windowed", "-ResX=1920", "-ResY=1080", "-vulkan", "-NoSplash"])
             args.extend(sys.argv[2:])

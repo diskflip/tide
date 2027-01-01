@@ -1,7 +1,17 @@
 # TIDE • January 1, 2027
 
-Milestone 1 • Planet is the default map. Run `python studio.py play` for Linux Vulkan or `python studio.py editor` to edit. For a fresh checkout build first from the workspace root with `~/Engines/UE_5.9/Engine/Build/BatchFiles/Linux/Build.sh TIDEEditor Linux Development -Project="$PWD/TIDE/TIDE.uproject"`.
+Gate watch • Run `python studio.py play` for 1080p Vulkan or `python studio.py editor` for editing. Planet builds the shelf and ocean at play start. For a fresh checkout build with `~/Engines/UE_5.9/Engine/Build/BatchFiles/Linux/Build.sh TIDEEditor Linux Development -Project="$PWD/TIDE/TIDE.uproject"`.
 
-- Tune movement and view in TIDE/Config/DefaultGame.ini and the moon in MI_OrbitalSky. Tools contains shader source copies and texture generation.
-- Verified Linux build, project reopen, PIE spawn, walking, strafing, sprint, jump, crouch, look input and rendered composition. Corrected mouse gain and pitch after PIE. Standalone Vulkan launched with a 600-frame opening sample. No sustained gameplay benchmark or packaging test.
-- Editor MCP verified on loopback. Standalone reported port 8000 unavailable after editor shutdown. Play does not require MCP.
+- Top row 1 high (8s), 2 retreat (10s), 3 low (90s), 4 return (20s). Tune ATidalBasin and player settings in TIDE/Config/DefaultGame.ini. Moon controls in MI_OrbitalSky.
+- Verified Linux build, PIE phase shortcuts, wet basin traversal, pitch response, underwater transition and rendered high tide and crest. Standalone Vulkan launched. No sustained benchmark or packaging check.
+- Travelling swell. 5 replays the approach from the shelf at an angle. The crest target is 360 m. Review/Approach.png shows the latest PIE capture. Sand unchanged.
+- ATidalBasin exposes WaterHeight, WaterVelocity, WakeHeight and RegisterHull to Blueprints. Register a simulating rigid body with its world-sized box half extents in cm. The broad sea is prescribed, with approximate currents and a 72 m local ripple simulation.
+- Previously verified at the 88 m setting with a temporary 1 m, 480 kg PIE cube. It floated, produced ripples and moved shoreward. Peak sampled immersion lag was about 7 m in the compressed approach. No swimming, arbitrary hull solver or flow around fixed obstacles.
+- Verified the larger swell, surface shading, moving shadow and submersion in PIE. Recheck buoyancy at the new scale before adding objects. No damage logic.
+- Start seated by the barracks window. Move to rise. Collect the lamp and kit by proximity. The gate seals automatically after departure until the next retreat. Use 3 to walk down to the basin, 4 for the return. Key 5 moves you away from the castle.
+- Verified accelerated full cycles inside and outside in PIE, dry chamber, moving window waterline, gate clearance and two-way stair traversal. See Review/{Chamber,Waterline,Keep}.png. Window scattering and interior light are approximations. The ocean masks the room without solving flow around walls.
+- Gate watch build passed. In PIE verified automatic kit pickup, attached lantern, dry interior, gate opening and sealing after departure, and runoff (Review/GateWatch.png). High water +45 m covers the new crown. Moon diameter 79°. Creatures are animated window silhouettes. The watchman and his dialogue have been removed from play.
+- Arming sword on the oak table by the starting bench. Aim and press E within 2.05 m. Rebuilt Linux module and verified seated and standing pickup, off-target rejection and first-person display in PIE after reopening. No hands, inventory or combat. Review/SwordTable.png and Review/Equipped.png. UE Texture Editor crashed once on shutdown after saving. Reopened successfully using TIDE_MCP_PORT=8017 python studio.py editor.
+- E equips with a fading 2.45 s notice. Left-click after drawing performs a 1.02 s diagonal cut. Verified Linux build, notice, revised grip, swing and return to idle in PIE. Verified offscreen windup, fast cut, camera dip and return to original aim in PIE. See Review/SwordGuard.png. Animation only, no hit detection, damage or hands.
+
+- Git checkpoint on main includes the playable tide, keep, equipment and approved sword swing. Generated engine files, Builds and Review stay local.
