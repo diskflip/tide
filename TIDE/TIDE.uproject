@@ -1,0 +1,12 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "5.9",
+  "Modules": [{"Name":"TIDE","Type":"Runtime","LoadingPhase":"Default"}],
+  "Plugins": [
+    {"Name":"AndroidFileServer","Enabled":false},
+    {"Name":"EnhancedInput","Enabled":true},
+    {"Name":"ModelContextProtocol","Enabled":true,"TargetAllowList":["Editor"]},
+    {"Name":"AllToolsets","Enabled":true,"TargetAllowList":["Editor"]},
+    {"Name":"PythonScriptPlugin","Enabled":true,"TargetAllowList":["Editor"]}
+  ]
+}

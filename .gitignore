@@ -1,0 +1,15 @@
+**/Binaries/
+**/DerivedDataCache/
+**/Intermediate/
+**/Saved/
+.vscode/
+.idea/
+*.blend[0-9]*
+__pycache__/
+*.log
+.env
+.env.*
+/Builds/
+/Review/
+/.local/
+/.codex/
