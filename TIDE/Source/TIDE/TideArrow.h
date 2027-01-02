@@ -10,6 +10,7 @@ class ATideArrow : public AActor
     GENERATED_BODY()
 public:
     ATideArrow();
+    static FVector AimVelocity(FVector Target,double Speed,double Gravity);
     void Launch(UStaticMesh* Shape,FVector Speed);
     void Tick(float Dt) override;
 private:

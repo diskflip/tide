@@ -2,6 +2,48 @@
 #include "Components/StaticMeshComponent.h"
 #include "Materials/MaterialInterface.h"
 
+static FVector ArrowAcceleration(FVector Velocity,double Gravity)
+{
+    return FVector(0,0,Gravity)-Velocity*(Velocity.Size()*.000018);
+}
+
+// Find the low arc to the first surface on the camera ray. Project each trial
+// onto the sight line. No steering or target tracking occurs after release.
+FVector ATideArrow::AimVelocity(FVector Target,double Speed,double Gravity)
+{
+    const double Range=Target.Size();
+    const FVector Aim=Target.GetSafeNormal();
+    const FVector Straight=Aim*Speed;
+    if (Range<1 || Range>Speed*Speed/FMath::Max(1.,-Gravity)*1.5) return Straight;
+    FVector Trial=Straight;
+    for (int Pass=0;Pass<10;++Pass)
+    {
+        FVector P=FVector::ZeroVector,V=Trial;
+        constexpr double Step=1./90;
+        double Progress=0;
+        for (int I=0;I<1200;++I)
+        {
+            const FVector A=ArrowAcceleration(V,Gravity);
+            const FVector Delta=Step*(V+.5*Step*A);
+            const double Advance=Delta.Dot(Aim);
+            if (Advance<=0) return Straight;
+            if (Progress+Advance>=Range)
+            {
+                P+=Delta*((Range-Progress)/Advance);
+                break;
+            }
+            P+=Delta;
+            V+=A*Step;
+            Progress+=Advance;
+        }
+        const FVector Miss=Target-P;
+        if (Miss.Size()<.2) return Trial;
+        if (Miss.Size()>Range || Miss.Dot(Aim)>1) return Straight;
+        Trial=(Trial+Miss*(Speed/Range)).GetSafeNormal()*Speed;
+    }
+    return Straight;
+}
+
 ATideArrow::ATideArrow()
 {
     PrimaryActorTick.bCanEverTick=true;
@@ -43,7 +85,7 @@ void ATideArrow::Tick(float Dt)
     while (Dt>0)
     {
         const float Step=FMath::Min(Dt,1.f/90);
-        const FVector Accel=FVector(0,0,GetWorld()->GetGravityZ())-Flight*(Flight.Size()*.000018);
+        const FVector Accel=ArrowAcceleration(Flight,GetWorld()->GetGravityZ());
         const FVector End=P+(Flight+.5*Step*Accel)*Step;
         FHitResult Hit;
         if (!GetWorld()->LineTraceSingleByChannel(Hit,P,End,ECC_Visibility,Query))
