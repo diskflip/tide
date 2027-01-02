@@ -52,3 +52,7 @@ Gate watch • Run `python studio.py play` for 1080p Vulkan or `python studio.py
 ## Seaward ward • 2027-01-02
 - Wider asymmetrical fortress, off-axis keep, narrower water stair and outer ironwork. Wet masonry and bark. Removed strip streams from Planet. SM_Eaves has 424 gravity-timed bead sources and secondary splashes using baked surface distances at the near towers and gallery. No fluid solve or wake injection.
 - Planet PIE verified standing start, walk through the opening onto stairs, closure and exterior views (Review/WaterExit.png, Review/Curtain.png). Checked changing drops in the first pass. Distant walls, performance and full perimeter traversal untested.
+
+## Archery • 2027-01-02
+- Look left at the second trestle and press E for bow and arrows. Hold left mouse to draw, release to loose, Q swaps owned weapons. Unlimited test arrows, 120 s cleanup. Swept point flight, gravity, drag, timber penetration and hard-surface rebounds.
+- Linux build passed. Planet PIE verified pickup, full draw, table and instanced oak embedding, stone rebound and settling, sword pickup and Q. Final grip/nock and launch offset built but not rechecked in play after MCP failed to bind 8038. Stopped after two console recovery attempts. Use a fresh loopback MCP port next launch. Water drag, shaft collisions and retrieval are not implemented.

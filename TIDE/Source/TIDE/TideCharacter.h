@@ -51,7 +51,16 @@ private:
     UPROPERTY(Config) float MouseSensitivity;
     UPROPERTY(Config) float OpeningPitch;
     UPROPERTY() TObjectPtr<class UStaticMeshComponent> Blade;
-    void TakeSword();
+    UPROPERTY() TObjectPtr<class USplineMeshComponent> Bow;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> Nocked;
+    UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Strings;
+    bool bOwnBow=false, bBowActive=false, bPulling=false;
+    float Tension=0, Reload=0;
+    void CreateBow();
+    void EquipBow(bool Active);
+    void UpdateBow(float Dt);
+    void Loose();
+    void TakeWeapon();
     void UpdateSword(float Dt);
     static constexpr float SwingDuration=1.02f;
     float SwingTime=SwingDuration;

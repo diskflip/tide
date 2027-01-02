@@ -51,6 +51,7 @@ ATideCharacter::ATideCharacter()
     Blade->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     Blade->SetFirstPersonPrimitiveType(EFirstPersonPrimitiveType::FirstPerson);
     Blade->SetCastShadow(false);
+    CreateBow();
     bUseControllerRotationYaw = true;
     auto* Movement = GetCharacterMovement();
     Movement->GetNavAgentPropertiesRef().bCanCrouch = true;
@@ -80,7 +81,8 @@ void ATideCharacter::BeginPlay()
 void ATideCharacter::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
-    if (Blade->GetStaticMesh()) UpdateSword(DeltaSeconds);
+    if (bBowActive) UpdateBow(DeltaSeconds);
+    else if (Blade->GetStaticMesh()) UpdateSword(DeltaSeconds);
     // Interpolate from the feet so capsule resizing never snaps the view.
     CurrentHeight = FMath::FInterpTo(CurrentHeight, bIsCrouched ? LowEyeHeight : EyeHeight, DeltaSeconds, 6.f);
     Camera->SetRelativeLocation(FVector(0, 0, CurrentHeight - GetCapsuleComponent()->GetScaledCapsuleHalfHeight()));
@@ -160,14 +162,25 @@ void ATideCharacter::CalcCamera(float Dt,FMinimalViewInfo& View)
     View.Rotation.Roll+=.46f*Load-.86f*Drive+.22f*Pulse(.51f,.59f,.72f);
 }
 
-void ATideCharacter::TakeSword()
+void ATideCharacter::TakeWeapon()
 {
-    if (Blade->GetStaticMesh()) return;
+    if (SwingTime<SwingDuration || bPulling) return;
     FHitResult Hit;
     const FVector Start=Camera->GetComponentLocation();
     const FVector End=Start+Camera->GetForwardVector()*205;
+    FCollisionQueryParams Query(NAME_None,true,this);
+    if (!bOwnBow && GetWorld()->SweepSingleByChannel(Hit,Start,End,FQuat::Identity,
+        ECC_Visibility,FCollisionShape::MakeSphere(10),Query) && Hit.GetActor() && Hit.GetActor()->ActorHasTag(TEXT("BowKit")))
+    {
+        Hit.GetActor()->SetActorEnableCollision(false);
+        Hit.GetActor()->SetActorHiddenInGame(true);
+        bOwnBow=true;
+        EquipBow(true);
+        return;
+    }
+    if (Blade->GetStaticMesh()) return;
     // A small sweep keeps a thin blade selectable without a reticle.
-    const FCollisionQueryParams Query(NAME_None,true,this);
+
     if (!GetWorld()->SweepSingleByObjectType(Hit,Start,End,FQuat::Identity,
         FCollisionObjectQueryParams(ECC_WorldDynamic),FCollisionShape::MakeSphere(9),Query)) return;
     auto* Keep=Cast<ATideKeep>(Hit.GetActor());
@@ -179,6 +192,7 @@ void ATideCharacter::TakeSword()
         && Block.GetComponent()!=Pickup) return;
     Pickup->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     Pickup->SetVisibility(false);
+    EquipBow(false);
     Blade->SetStaticMesh(Pickup->GetStaticMesh());
     Blade->SetRelativeLocation(FVector(48,27,-74));
     if (auto* PC=Cast<APlayerController>(GetController()))
@@ -209,10 +223,17 @@ void ATideCharacter::SetupPlayerInputComponent(UInputComponent* Input)
         });
     };
     Keys->BindActionValueLambda(Map(EKeys::E), ETriggerEvent::Started,
-        [this](const FInputActionValue&) { TakeSword(); });
-    Keys->BindActionValueLambda(Map(EKeys::LeftMouseButton), ETriggerEvent::Started,
+        [this](const FInputActionValue&) { TakeWeapon(); });
+    Keys->BindActionValueLambda(Map(EKeys::Q),ETriggerEvent::Started,[this](const FInputActionValue&)
+    {
+        if (bOwnBow && Blade->GetStaticMesh() && SwingTime>=SwingDuration) EquipBow(!bBowActive);
+    });
+    auto* Attack=Map(EKeys::LeftMouseButton);
+    Keys->BindActionValueLambda(Attack,ETriggerEvent::Completed,[this](const FInputActionValue&){ Loose(); });
+    Keys->BindActionValueLambda(Attack, ETriggerEvent::Started,
         [this](const FInputActionValue&)
         {
+            if (bBowActive) { bPulling=Reload<=0; return; }
             if (Blade->GetStaticMesh() && DrawTime>=1 && SwingTime>=SwingDuration) SwingTime=0;
         });
     Direction(EKeys::W, FVector::ForwardVector);
