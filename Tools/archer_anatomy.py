@@ -1,5 +1,6 @@
 """Fit MakeHuman CC0 body hand regions to the stave and the serving. UE cm."""
 import bpy,bmesh,json,zipfile
+from math import exp
 from mathutils import Vector,Matrix
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
@@ -88,6 +89,28 @@ def pose(name,points,mirror,wrist):
     bind('lowerarm02',mid,wrist)
     bind('lowerarm01',elbow,mid)
     bind('upperarm02',elbow+Vector((-.72,-.44*mirror,-.54))*(joint("upperarm02")-joint("lowerarm01")).length*1.095,elbow)
+    # Sculpt the dorsal wrist in the forearm frame. Dimensions are cm.
+    dorsal=Vector((0,mirror,0)).cross(direction).normalized()
+    across=direction.cross(dorsal)
+    def contour(pos):
+        offset=pos-wrist
+        t=offset.dot(direction)
+        if t < -5 or t > 26:return pos
+        radial=offset-direction*t
+        n=radial.normalized()
+        x=offset.dot(across)
+        def bell(d,width):
+            return exp(-(d/width)**2)
+        # Paired extensor ridges broaden toward the muscle belly.
+        relief=(.105*bell(x+.68-.035*t,.32+.024*abs(t))
+                +.08*bell(x-.58-.025*t,.26+.021*abs(t)))*bell(t-3,6)
+        relief+=.22*bell(x+.95,.95)*bell(t-13,6)
+        relief-=.095*bell(x-.46,.52)*bell(t-10,5)
+        height=relief*max(0,n.dot(dorsal))**2
+        height+=.19*bell(t-.4,1.1)*bell(n.dot(across)-.85,.24)
+        height-=.12*bell(t-1.9,1.55)
+        return pos+n*height*min(1,(t+5)/3,(26-t)/4)
+
     ids=list(nodes)
     remap={k:i for i,k in enumerate(ids)}
     positions=[]
@@ -95,7 +118,7 @@ def pose(name,points,mirror,wrist):
         v=change@local[k]
         pos=sum((transform.get(key,lambda p:wrist+p)(v)*w for key,w in nodes[k]),Vector())/sum(w for _,w in nodes[k])
         if mirror==1:
-            pos=Matrix.Rotation(.18,3,'Z')@pos
+            pos=Matrix.Rotation(.18,3,'Z')@contour(pos)
         positions.append((pos.x*.01,-pos.y*.01,pos.z*.01))
     me=bpy.data.meshes.new(name)
     me.from_pydata(positions,[],[[remap[i] for i,t in f] for f in faces])

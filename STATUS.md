@@ -68,3 +68,7 @@ Gate watch • Run `python studio.py play` for 1080p Vulkan or `python studio.py
 ### January 2 • Bow framing
 - Lowered the elbow, softened skin detail and moved the upper limb right of center. Hold fire to nock (0.36 s) and draw (0.79 s). Earlier release cancels during nocking.
 - Linux build and Planet PIE checked pickup, lift, full draw, tap cancellation, firing and recovery. Review/Engage.png and Review/Sight.png. Fixed finger poses remain. No new accuracy or impact checks. Editor loopback 8052.
+
+### January 2 • Draw strength and forearm
+- Sculpted the wrist and forearm and assigned M_ArcherDermis to both hands. Linux build and Planet PIE passed. Reviewed Review/ArcherFinal.png. Fingers retain fixed poses.
+- Speed follows visible string travel from 4 to 37 m/s with a fixed 18 m full-draw zero. Level PIE shots measured 6.08, 20.55 and 36.92 m/s near launch. Half draw fell 2.68 m below aim at 18 m, full draw 3 cm. Airborne test, impacts not retested. Editor loopback 8053, PIE stopped and no dirty packages.

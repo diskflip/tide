@@ -55,6 +55,11 @@ void ATideCharacter::EquipBow(bool Active)
     if (Active) UpdateBow(0);
 }
 
+static double DrawFraction(float Tension)
+{
+    return FMath::SmoothStep(0.f,1.f,Tension);
+}
+
 void ATideCharacter::UpdateBow(float Dt)
 {
     Reload=FMath::Max(0.f,Reload-Dt);
@@ -67,7 +72,7 @@ void ATideCharacter::UpdateBow(float Dt)
         Tension=FMath::Max(0.f,(DrawClock-NockDuration)/PullDuration);
     }
     else Tension=FMath::Max(0.f,Tension-23*Dt);
-    const double D=FMath::SmoothStep(0.f,1.f,Tension);
+    const double D=DrawFraction(Tension);
     const double ShotAge=Recovery-Reload;
     const double Hold=FollowThrough*(1-FMath::SmoothStep(.105,.54,ShotAge));
     const double Raise=FMath::Max(Hold,double(FMath::SmoothStep(0.f,.89f,DrawClock)));
@@ -128,16 +133,18 @@ void ATideCharacter::Loose()
     GetActorEyesViewPoint(Eye,View);
     if (Controller) Controller->GetPlayerViewPoint(Eye,View);
     const FVector Aim=View.Vector();
-    const double Speed=1280+4870*Tension;
-    FVector Velocity=Aim*Speed;
-    FHitResult Target;
-    if (GetWorld()->LineTraceSingleByChannel(Target,Eye,Eye+Aim*50000,ECC_Visibility,
-        FCollisionQueryParams(SCENE_QUERY_STAT(BowAim),true,this)))
-        Velocity=ATideArrow::AimVelocity(Target.ImpactPoint-Eye,Speed,GetWorld()->GetGravityZ());
+    // A single full-draw zero. Partial draws keep the same sight angle,
+    // so short pulls fall low and distant shots require deliberate elevation.
+    constexpr double FullSpeed=3700, ZeroRange=1800, RestHeight=10;
+    const double Speed=FMath::Lerp(400.,FullSpeed,DrawFraction(Tension));
+    const FVector Origin=Eye-View.RotateVector(FVector::UpVector)*RestHeight;
+    const double FlightTime=ZeroRange/FullSpeed;
+    const double Drop=-.5*GetWorld()->GetGravityZ()*FlightTime*FlightTime;
+    const FVector Velocity=(Eye-Origin+Aim*ZeroRange+FVector::UpVector*Drop).GetSafeNormal()*Speed;
     FActorSpawnParameters Params;
     Params.Owner=this;
     Params.Instigator=this;
-    if (auto* Shot=GetWorld()->SpawnActor<ATideArrow>(Eye,Velocity.Rotation(),Params))
+    if (auto* Shot=GetWorld()->SpawnActor<ATideArrow>(Origin,Velocity.Rotation(),Params))
     {
         Shot->Launch(Nocked->GetStaticMesh(),Velocity);
         ReleaseAnchor=DrawHand->GetRelativeLocation();
