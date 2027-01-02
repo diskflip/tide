@@ -82,7 +82,7 @@ def pose(name,points,mirror,wrist):
             bind(key,wrist+change@(basis@(joint(key)-origin)*1.095),target[0])
     # Keep one continuous skin across wrist and elbow. The elbow stays
     # outside the sight line even as the bow rolls down into low carry.
-    direction=Vector((-.78,-.48,-.43) if mirror==1 else (-.70,.61,-.42)).normalized()
+    direction=Vector((-.76,-.21,-.62) if mirror==1 else (-.70,.61,-.42)).normalized()
     elbow=wrist+direction*((joint("lowerarm01")-origin).length*1.095)
     mid=wrist.lerp(elbow,.5)
     bind('lowerarm02',mid,wrist)

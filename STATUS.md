@@ -64,3 +64,7 @@ Gate watch • Run `python studio.py play` for 1080p Vulkan or `python studio.py
 ## Bare-arm archery • 2027-01-02
 - Fitted adult female MakeHuman arms and hands with no gloves or bracers. Corrected inward normals and forearm reach, preserved finger bone lengths. New stave, leather wrap and horn tips replace the banded bow in hand and on the table. Low carry keeps center clear. Release solves a low arc to reachable stationary surfaces along the camera ray, with normal gravity and drag after launch.
 - Linux build and Planet PIE passed. Checked pickup, carry, partial and full draw, release and renocking. At 25 m, full draw embedded on center horizontally, 3.7 mm low at the buried point. No persistent test props. Fingers are posed meshes, not individually animated. Moving targets and extreme angles untested. Review/BowFinal.png and Review/BowDisplay.png. Editor loopback 8051.
+
+### January 2 • Bow framing
+- Lowered the elbow, softened skin detail and moved the upper limb right of center. Hold fire to nock (0.36 s) and draw (0.79 s). Earlier release cancels during nocking.
+- Linux build and Planet PIE checked pickup, lift, full draw, tap cancellation, firing and recovery. Review/Engage.png and Review/Sight.png. Fixed finger poses remain. No new accuracy or impact checks. Editor loopback 8052.

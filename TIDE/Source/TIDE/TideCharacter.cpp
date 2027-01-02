@@ -234,7 +234,7 @@ void ATideCharacter::SetupPlayerInputComponent(UInputComponent* Input)
     Keys->BindActionValueLambda(Attack, ETriggerEvent::Started,
         [this](const FInputActionValue&)
         {
-            if (bBowActive) { bPulling=Reload<=0; return; }
+            if (bBowActive) { bPulling=true; return; }
             if (Blade->GetStaticMesh() && DrawTime>=1 && SwingTime>=SwingDuration) SwingTime=0;
         });
     Direction(EKeys::W, FVector::ForwardVector);

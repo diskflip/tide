@@ -56,7 +56,10 @@ private:
     UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Strings;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> BowHand;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> DrawHand;
-    static constexpr float NockDuration=.84f;
+    static constexpr float NockDuration=.36f;
+    static constexpr float PullDuration=.79f;
+    static constexpr float Recovery=.54f;
+    float DrawClock=0;
     FVector ReleaseAnchor=FVector::ZeroVector;
     float BowLift=0, FollowThrough=0, BowPace=0;
     bool bOwnBow=false, bBowActive=false, bPulling=false;
