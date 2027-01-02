@@ -76,3 +76,7 @@ Gate watch • Run `python studio.py play` for 1080p Vulkan or `python studio.py
 ### January 2 • Tracks beyond the gate
 - Nine giant cloven hoofprints in M_Shelf lead from 26 m out toward the hidden stag clearing. Reuse Tools/hart_tracks.py in verified Planet to update HartTracks.hlsl. Surface shading only, no change to collision or water. No pickup or reveal.
 - Checked low tide in Planet PIE from landing and foot of steps (Review/HartLanding.png and Review/HartStep.png). First print clears the steps. Full route readability untested.
+
+### January 2 • Stranded fish
+- 50 fish in pockets along the first 192 m of the gate route. Local water height and 60 m visibility range control exposure. Silverling, CopperBream and ReefPike use mackerel, sea bream and trout markings respectively. Each flexes through a spline with independent pauses, contraction, hop and rebound. Fixed ground anchors, no collision, swimming or damage.
+- Linux build and Planet PIE passed. Checked all three appearances, tail movement, low tide near the steps and high tide hiding every fish. Review/Shoal.png and Review/RedBream.png. Editor loopback 8056. Full route and performance untested.

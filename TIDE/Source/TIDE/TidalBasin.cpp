@@ -1,6 +1,7 @@
 #include "TidalBasin.h"
 #include "TideKeep.h"
 #include "Highlands.h"
+#include "UObject/ConstructorHelpers.h"
 #include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Engine/Texture2D.h"
@@ -14,6 +15,10 @@
 
 ATidalBasin::ATidalBasin()
 {
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Silver(TEXT("/Game/Keep/SM_Silverling.SM_Silverling"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Bream(TEXT("/Game/Keep/SM_CopperBream.SM_CopperBream"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Pike(TEXT("/Game/Keep/SM_ReefPike.SM_ReefPike"));
+    FishMeshes={Silver.Object,Bream.Object,Pike.Object};
     PrimaryActorTick.bCanEverTick = true;
     PrimaryActorTick.TickGroup = TG_PostPhysics;
     Bed = CreateDefaultSubobject<UTideShelfComponent>(TEXT("Coast"));
@@ -42,6 +47,7 @@ void ATidalBasin::PostInitializeComponents()
     if (!GetWorld()->IsGameWorld() || !SeaMaterial || !ShelfMaterial) return;
     BuildShelf();
     BuildWoodland();
+    StrandFish();
     Sea = Surface->CreateDynamicMaterialInstance(0, SeaMaterial);
     Shelf = Bed->CreateDynamicMaterialInstance(0, ShelfMaterial);
     Sea->SetScalarParameterValue(TEXT("FoamAmount"), Foam);
@@ -349,6 +355,7 @@ void ATidalBasin::UpdateWater(float Progress,float Dt)
     Sea->SetVectorParameterValue(TEXT("WakeOrigin"),FLinearColor(Field.Origin.X,Field.Origin.Y,0,0));
     if (Keep) Keep->UpdateSea(*this,Dt,Clock,(Stage==Retreat || Stage==Low) && Front>1480);
     if (!PC || !PC->GetPawn()) return;
+    UpdateFish(Dt,Eye);
     const float sea=WaterHeight(Eye)*.01f;
     const float blend=Keep && Keep->IsDry(Eye) ? 0.f : FMath::SmoothStep(-.1f,.18f,sea-float(Eye.Z*.01));
     Underwater->BlendWeight=blend;

@@ -73,6 +73,17 @@ private:
     float Clock = 0;
     UPROPERTY(EditAnywhere, Category="Shore") TArray<TObjectPtr<UStaticMesh>> Woodland;
     UPROPERTY(EditAnywhere, Category="Shore") TArray<TObjectPtr<UStaticMesh>> Wrack;
+    struct FStrandedFish
+    {
+        class USplineMeshComponent* Body;
+        FVector Ground;
+        float RestHeight, Delay, Age=0, Duration=0, Hop=0, Twist=0;
+    };
+    UPROPERTY() TArray<TObjectPtr<UStaticMesh>> FishMeshes;
+    TArray<FStrandedFish> Stranded;
+    FRandomStream FishRandom{9307};
+    void StrandFish();
+    void UpdateFish(float Dt,const FVector& Eye);
     void BuildWoodland();
     void BuildShelf();
     float BedHeight(float X, float Y) const;

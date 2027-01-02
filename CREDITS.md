@@ -38,3 +38,7 @@ Record each AI tool and what it contributed. For third-party work, include the a
 - 2027-01-02 — OpenAI Codex adjusted the MakeHuman arm pose, skin shader and original TIDE archery motion. [Skyrim archery stills](https://www.youtube.com/watch?v=HMMTJta_fPs) and [timing discussion](https://www.nexusmods.com/skyrimspecialedition/mods/40286) informed framing and pacing only.
 - 2027-01-02 — OpenAI Codex sculpted wrist and forearm detail on the existing MakeHuman mesh, prepared a subsurface skin material and revised arrow launch physics.
 - 2027-01-02 — OpenAI Codex authored the cloven tracks in the existing seabed material using the project’s stag dimensions and silt texture.
+- 2027-01-02 — OpenAI Codex built the strand fish meshes in Blender, projected photographic skins, authored fins, wet shading and spline motion. CC0 1.0 photographs via Wikimedia Commons, no attribution required. For reimport save the originals in Builds with the filenames below. Colour balance and surface response adjusted in Unreal.
+  - silver.jpg — [Mackerels 2011 by Tvabutzku1234](https://commons.wikimedia.org/wiki/File:Mackerels_2011.jpg)
+  - bream.jpg — [Pagrus major ioworld by タウナギ](https://commons.wikimedia.org/wiki/File:Pagrus_major_ioworld.jpg)
+  - river.jpg — [Salmo trutta fario by Robermix](https://commons.wikimedia.org/wiki/File:Salmo_trutta_fario.jpg)
