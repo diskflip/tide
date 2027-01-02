@@ -53,10 +53,11 @@ for name in globals().get('targets', ['M_Ocean','M_Shelf']):
         soil=custom(script('Sediment.hlsl'),3,Position=pos,Silt=texture('/Game/Materials/T_Silt','LINEAR_COLOR'))
         wet=custom('return 1-smoothstep(Weather.x+.2,Weather.x+1.5,Position.z*.01+Soil.z*.22);',1,Weather=weather,Position=pos,Soil=soil)
         slope=node('TextureCoordinate')
-        output(custom(script('Headlands.hlsl'),3,Soil=soil,Wet=wet,Shade=shade,Slope=slope,Position=pos,
-                      Silt=texture('/Game/Materials/T_Silt','LINEAR_COLOR')),'BASE_COLOR')
-        output(custom('return normalize(float3(Slope+Soil.rg*(1-.5*Wet),1));',3,Soil=soil,Slope=slope,Wet=wet),'NORMAL')
-        output(custom('return lerp(lerp(.87,.28+.29*Soil.b,Wet),.64,smoothstep(.29,.79,length(Slope)))+.08*Shade;',1,Wet=wet,Soil=soil,Shade=shade,Slope=slope),'ROUGHNESS')
+        base=custom(script('Headlands.hlsl'),3,Soil=soil,Wet=wet,Shade=shade,Slope=slope,Position=pos,
+                      Silt=texture('/Game/Materials/T_Silt','LINEAR_COLOR'))
+        normal=custom('return normalize(float3(Slope+Soil.rg*(1-.5*Wet),1));',3,Soil=soil,Slope=slope,Wet=wet)
+        rough=custom('return lerp(lerp(.87,.28+.29*Soil.b,Wet),.64,smoothstep(.29,.79,length(Slope)))+.08*Shade;',1,Wet=wet,Soil=soil,Shade=shade,Slope=slope)
+        exec((root/'Tools/track_layer.py').read_text())
         output(custom('return .37*(1-.71*Shade);',1,Shade=shade),'SPECULAR')
     M.layout_material_expressions(mat)
     M.recompile_material(mat)

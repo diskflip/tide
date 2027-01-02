@@ -72,3 +72,7 @@ Gate watch • Run `python studio.py play` for 1080p Vulkan or `python studio.py
 ### January 2 • Draw strength and forearm
 - Sculpted the wrist and forearm and assigned M_ArcherDermis to both hands. Linux build and Planet PIE passed. Reviewed Review/ArcherFinal.png. Fingers retain fixed poses.
 - Speed follows visible string travel from 4 to 37 m/s with a fixed 18 m full-draw zero. Level PIE shots measured 6.08, 20.55 and 36.92 m/s near launch. Half draw fell 2.68 m below aim at 18 m, full draw 3 cm. Airborne test, impacts not retested. Editor loopback 8053, PIE stopped and no dirty packages.
+
+### January 2 • Tracks beyond the gate
+- Nine giant cloven hoofprints in M_Shelf lead from 26 m out toward the hidden stag clearing. Reuse Tools/hart_tracks.py in verified Planet to update HartTracks.hlsl. Surface shading only, no change to collision or water. No pickup or reveal.
+- Checked low tide in Planet PIE from landing and foot of steps (Review/HartLanding.png and Review/HartStep.png). First print clears the steps. Full route readability untested.
