@@ -56,3 +56,7 @@ Gate watch • Run `python studio.py play` for 1080p Vulkan or `python studio.py
 ## Archery • 2027-01-02
 - Look left at the second trestle and press E for bow and arrows. Hold left mouse to draw, release to loose, Q swaps owned weapons. Unlimited test arrows, 120 s cleanup. Swept point flight, gravity, drag, timber penetration and hard-surface rebounds.
 - Linux build passed. Planet PIE verified pickup, full draw, table and instanced oak embedding, stone rebound and settling, sword pickup and Q. Final grip/nock and launch offset built but not rechecked in play after MCP failed to bind 8038. Stopped after two console recovery attempts. Use a fresh loopback MCP port next launch. Water drag, shaft collisions and retrieval are not implemented.
+
+## First-person archery • 2027-01-02
+- New fitted gloves, bracers, ash arrow finish and poses for raising, drawing, releasing and nocking. Hands and forearms move independently, fingers use fixed grip poses. Bow uses a shorter camera near plane while equipped. Projectile physics and sword animation unchanged.
+- Linux build and Planet PIE passed. Checked ready and full draw, shot into table, automatic nock, sword pickup and Q visibility. Review/LongbowRest.png and Review/LongbowDraw.png. Earlier material editing crash resolved by authoring distinct archer materials. Editor open on loopback 8047. No packaged build check.

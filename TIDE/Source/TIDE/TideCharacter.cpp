@@ -148,6 +148,7 @@ void ATideCharacter::UpdateSword(float Dt)
 void ATideCharacter::CalcCamera(float Dt,FMinimalViewInfo& View)
 {
     Super::CalcCamera(Dt,View);
+    if (bBowActive) View.PerspectiveNearClipPlane=1.6f;
     if (SwingTime>=.72f) return;
     // Follow the shoulder, then settle after the wrist brakes. Keep mouse aim intact.
     auto Pulse=[this](float Begin,float Peak,float End)
