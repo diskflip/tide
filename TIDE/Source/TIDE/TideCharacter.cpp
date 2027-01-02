@@ -69,7 +69,7 @@ void ATideCharacter::BeginPlay()
     Movement->MaxAcceleration = Acceleration;
     Movement->BrakingDecelerationWalking = Braking;
     Movement->JumpZVelocity = JumpSpeed;
-    CurrentHeight = 119.f;
+    CurrentHeight = EyeHeight;
     Camera->SetFieldOfView(FieldOfView);
     // Keep the blade framing independent of the world FOV.
     Camera->SetEnableFirstPersonFieldOfView(true);
@@ -82,10 +82,7 @@ void ATideCharacter::Tick(float DeltaSeconds)
     Super::Tick(DeltaSeconds);
     if (Blade->GetStaticMesh()) UpdateSword(DeltaSeconds);
     // Interpolate from the feet so capsule resizing never snaps the view.
-    if (bSeated && (!GetLastMovementInputVector().IsNearlyZero() || bIsCrouched || GetCharacterMovement()->IsFalling()))
-        bSeated = false;
-    if (!bSeated)
-        CurrentHeight = FMath::FInterpTo(CurrentHeight, bIsCrouched ? LowEyeHeight : EyeHeight, DeltaSeconds, 6.f);
+    CurrentHeight = FMath::FInterpTo(CurrentHeight, bIsCrouched ? LowEyeHeight : EyeHeight, DeltaSeconds, 6.f);
     Camera->SetRelativeLocation(FVector(0, 0, CurrentHeight - GetCapsuleComponent()->GetScaledCapsuleHalfHeight()));
 }
 
@@ -184,7 +181,6 @@ void ATideCharacter::TakeSword()
     Pickup->SetVisibility(false);
     Blade->SetStaticMesh(Pickup->GetStaticMesh());
     Blade->SetRelativeLocation(FVector(48,27,-74));
-    bSeated=false;
     if (auto* PC=Cast<APlayerController>(GetController()))
         if (auto* Notice=Cast<ATideNotice>(PC->GetHUD())) Notice->ShowSword();
 }

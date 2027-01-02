@@ -7,7 +7,7 @@ Work solo. No delegation, background agents or nested AI calls. Keep replies and
 - Make one small, playable change at a time. Wait for feedback before expanding scope. Leave new gameplay features and major art decisions to the user.
 - Prefer native UE 5.9 systems for physics, rendering, lighting, movement, animation and procedural generation. Use established tools and libraries when helpful. Keep code concise, modular and efficient. Avoid speculative abstractions and premature optimization.
 - Run the smallest useful test. Launch heavy applications only when needed. Avoid repeated screenshots and unnecessary full builds. Stop after two failed fixes and explain the blocker.
-- Briefly update STATUS.md on completion. Record AI tools and third-party assets in CREDITS.md. Report verified results and untested work separately. Make Git checkpoints after approved milestones.
+- Briefly update STATUS.md on completion. Record AI tools and third-party assets in CREDITS.md. Report verified results and untested work separately. After each major change, verify it, commit the relevant files and push to GitHub (origin/main). The user has authorized these pushes.
 
 ## Tools and safety
 

@@ -22,10 +22,10 @@ for n in globals().get('finishes',['Basalt','CutStone','Paving','Bronze','Iron',
         output(node('Constant',r=.50 if n=='Paving' else .78),'ROUGHNESS')
     elif n in ['Bronze','Iron']:
         s=sample('/Game/Materials/T_Silt','LINEAR_COLOR')
-        col='lerp(float3(.036,.103,.081),float3(.43,.193,.049),smoothstep(.24,.53,S.b))' if n=='Bronze' else 'float3(.071,.078,.082)*(.55+.69*S.b)'
+        col='lerp(float3(.026,.052,.041),float3(.213,.102,.033),smoothstep(.16,.39,S.b))*(.69+.48*S.b)' if n=='Bronze' else 'float3(.071,.078,.082)*(.55+.69*S.b)'
         output(custom('return '+col+';',3,S=s),'BASE_COLOR')
         output(custom('return normalize(float3((S.rg-.5)*.41,1));',3,S=s),'NORMAL')
-        output(custom('return .26+.32*S.b;',1,S=s),'ROUGHNESS')
+        output(custom('return .38+.34*S.b;',1,S=s),'ROUGHNESS')
         output(node('Constant',r=.74),'METALLIC')
     elif n in ('Wool','Hide','Linen'):
         tint={'Wool':'.142,.02,.016','Hide':'.13,.057,.024','Linen':'.41,.32,.21'}[n]
@@ -44,7 +44,7 @@ return smoothstep(.38,.73,a*.61+b*.39)*smoothstep(WaterZ,WaterZ+70,P.z)*.64;""",
         output(node('Constant3Vector',constant=u.LinearColor(.42,.63,.69)),'EMISSIVE_COLOR')
     elif n=='Amber':
         props(mat,shading_model=u.MaterialShadingModel.MSM_UNLIT)
-        output(node('Constant3Vector',constant=u.LinearColor(8,2.95,.58)),'EMISSIVE_COLOR')
+        output(node('Constant3Vector',constant=u.LinearColor(3.9,1.38,.285)),'EMISSIVE_COLOR')
     else:
         props(mat,shading_model=u.MaterialShadingModel.MSM_UNLIT,blend_mode=u.BlendMode.BLEND_TRANSLUCENT)
         fields=node('TextureObjectParameter',parameter_name='OceanGrid',texture=u.load_asset('/Game/Materials/T_Wind'),sampler_type=u.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)

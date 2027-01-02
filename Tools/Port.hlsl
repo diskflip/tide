@@ -7,8 +7,13 @@ float wet=smoothstep(-.04,.04,depth);
 float2 uv=p.yz*float2(.014,.009)+float2(.005,.003)*FlowTime;
 float3 wav=Texture2DSample(Wind,WindSampler,uv).rgb-.5;
 float3 shafts=Texture2DSample(Wind,WindSampler,uv*float2(.47,.08)+wav.xy*.012).rgb;
-float light=saturate(.48-.67*Eye.z+.15*wav.z+.21*shafts.g);
-float3 water=lerp(float3(.001,.024,.073),float3(.022,.385,.54),pow(light,2.4));
+float2 filmUV=p.yz*float2(.35,.052);
+float salt=Texture2DSample(Wind,WindSampler,filmUV).g;
+float streak=Texture2DSample(Wind,WindSampler,filmUV*float2(5,1.63)).r;
+float light=saturate(.36-.79*Eye.z+.17*wav.z+.21*shafts.g);
+float column=Texture2DSample(Wind,WindSampler,float2(p.y*.022+.005*p.z+.0018*FlowTime,p.z*.003)).r;
+light*=.84+.33*column;
+float3 water=lerp(float3(.0015,.018,.032),float3(.049,.292,.378),pow(light,2.4));
 water*=.53+.47*exp(-.033*max(depth-18,0));
 // Intersect each view ray with a different migration lane beyond the ports.
 // Lengths in metres, animated flukes lag the bend of the tail.
@@ -39,5 +44,12 @@ if (depth>0 && Eye.x<-.05)
 }
 float surface=1-smoothstep(.01,.15,abs(depth));
 float edge=pow(1-abs(Eye.x),3);
-float opacity=lerp(.035+edge*.22,.12+.84*Fog,wet);
+float bloom=smoothstep(.48,.78,salt*.6+streak*.4);
+float2 beadCell=p.yz*float2(75,44);
+float2 id=floor(beadCell);
+float seed=frac(sin(dot(id,float2(13.73,67.53)))*417.31);
+float2 bead=frac(beadCell)-.5;
+float dew=(1-smoothstep(.055,.18,length(bead)))*step(.94,seed)*saturate(1-length(fwidth(beadCell)));
+float opacity=lerp(.026+edge*.19,.29+.68*Fog,wet)+bloom*.085+dew*.22;
+water+=float3(.042,.086,.097)*(bloom*.31+dew*.85);
 return float4(lerp(float3(.17,.22,.25),water,wet)+surface*.22,saturate(opacity+.29*surface));

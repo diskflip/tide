@@ -75,7 +75,7 @@ ATideKeep::ATideKeep()
     };
     for (int S : {-1,1})
     {
-        Lamp(FVector(-283,S*302,290),92,810,FLinearColor(1,.385,.095),true);
+        Lamp(FVector(-307,S*302,284),53,810,FLinearColor(1,.385,.095),true);
         Lamp(FVector(-880,S*1075,348),115,860,FLinearColor(1,.43,.12),false);
         Lamp(FVector(-1610,S*1075,348),108,900,FLinearColor(1,.43,.12),false);
         Lamp(FVector(55,S*303,320),60,600,FLinearColor(1,.43,.12),false);
@@ -107,8 +107,8 @@ void ATideKeep::UpdateSea(ATidalBasin& Basin,float Dt,float Clock,bool CanOpen)
     {
         const float depth=Basin.WaterHeight(Origin+FVector(0,i==0 ? -684 : 684,0))-Origin.Z;
         const float day=1-FMath::SmoothStep(45.f,840.f,depth);
-        WindowLights[i]->SetIntensity(42+day*140);
-        WindowLights[i]->SetLightColor(FMath::Lerp(FLinearColor(.04,.46,1),FLinearColor(1,.85,.6),day));
+        WindowLights[i]->SetIntensity(31+day*40);
+        WindowLights[i]->SetLightColor(FMath::Lerp(FLinearColor(.105,.52,.82),FLinearColor(.44,.64,.92),day));
     }
     // Close while the approach is still offshore. Manual phase jumps can
     // bypass that warning, so a wet threshold overrides the normal travel time.

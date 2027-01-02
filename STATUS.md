@@ -44,3 +44,11 @@ Gate watch • Run `python studio.py play` for 1080p Vulkan or `python studio.py
 - Bridge and lanterns removed from Planet. Dimmer, sparser stars, more ambient light, moon elevation 23°. New mountain ranges, clefts and passes extend over roughly 5 × 4.7 km including tidal areas. Review/Highlands.png shows the gate view. No new wildlife species.
 - Linux build passed. Verified the corrected climb from 380 to 475 m in PIE. Outer routes sampled only, full traversal and performance untested.
 - World FOV 96° → 120°, blade FOV held at 96° with grip shifted 3 cm right. Linux build passed. Verified both FOVs and idle position with a temporary PIE equip. Swing not retested.
+
+## Water gate • 2027-01-02
+- Standing start, low vaulted departure chamber, new gate and bracing, scanned stone and iron, taller upper keep. Preserved sword, cobbles, tide and 120° view. Rear steps are scenery and the crown now rises above high water.
+- Verified in Planet PIE on Linux: equipped sword, tide lifted gate, walked through to landing, inspected exterior after extending tower supports. Review/Lock.png and Review/PosternFinal.png. Full castle perimeter and performance untested.
+
+## Seaward ward • 2027-01-02
+- Wider asymmetrical fortress, off-axis keep, narrower water stair and outer ironwork. Wet masonry and bark. Removed strip streams from Planet. SM_Eaves has 424 gravity-timed bead sources and secondary splashes using baked surface distances at the near towers and gallery. No fluid solve or wake injection.
+- Planet PIE verified standing start, walk through the opening onto stairs, closure and exterior views (Review/WaterExit.png, Review/Curtain.png). Checked changing drops in the first pass. Distant walls, performance and full perimeter traversal untested.

@@ -57,6 +57,5 @@ private:
     float SwingTime=SwingDuration;
     float DrawTime=0;
     float Stride=0;
-    bool bSeated = true;
     float CurrentHeight = 0;
 };
