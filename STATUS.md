@@ -80,3 +80,7 @@ Gate watch • Run `python studio.py play` for 1080p Vulkan or `python studio.py
 ### January 2 • Stranded fish
 - 50 fish in pockets along the first 192 m of the gate route. Local water height and 60 m visibility range control exposure. Silverling, CopperBream and ReefPike use mackerel, sea bream and trout markings respectively. Each flexes through a spline with independent pauses, contraction, hop and rebound. Fixed ground anchors, no collision, swimming or damage.
 - Linux build and Planet PIE passed. Checked all three appearances, tail movement, low tide near the steps and high tide hiding every fish. Review/Shoal.png and Review/RedBream.png. Editor loopback 8056. Full route and performance untested.
+
+### January 2 • Gate woodland
+- Nine Nanite oak, ash and willow meshes with forked roots, fine branches, broken crowns and scanned bark. Larger mature trees close to the castle. Added a younger stand and raised banks along the first 210 m, preserving the walking line and distant clearings. Rebuild via Tools/woodland.py and Tools/place_woodland.py.
+- Linux build passed. Reopened Planet and verified Nanite and one trunk collision hull per mesh. Counted 566 stems in the first 200 m by 200 m ahead of the gate. Walked 201 m along the low route in accelerated PIE. See Review/DrownedForest.png and Review/OakBank.png. No sustained frame-time or outer forest test. Editor loopback 8057.

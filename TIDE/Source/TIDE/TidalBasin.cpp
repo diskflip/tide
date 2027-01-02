@@ -141,6 +141,17 @@ float ATidalBasin::BedHeight(float x,float y) const
             + .36f*FMath::PerlinNoise2D({x/5,y/5}))
             * (.24f+.76f*FMath::SmoothStep(3.f,16.f,path));
     }
+    // Spines of raised ground flank the water gate. Low gaps between
+    // them retain the tidal inlets and the original grade under the tracks.
+    if (dx>10 && dx<210 && FMath::Abs(y)<128)
+    {
+        const float edge=FMath::Abs(y-Spur(dx));
+        const float folds=FMath::PerlinNoise2D({dx/32,y/21});
+        const float width=edge+7*folds;
+        bank+=FMath::SmoothStep(10.f,44.f,dx)*(1-FMath::SmoothStep(145.f,210.f,dx))
+            *FMath::SmoothStep(8.f,30.f,width)*(1-FMath::SmoothStep(34.f,79.f,width))
+            *(8+8*folds+3*FMath::Sin(dx*.092f+y*.071f));
+    }
     const float shelf=Headlands(dx,y)+bank-14.f*FMath::SmoothStep(3.f,73.f,across)
         -.036f*FMath::Clamp(across-73.f,0.f,3000.f)+undulation;
     return Tide::Highlands(dx,y,shelf);
@@ -152,6 +163,7 @@ void ATidalBasin::BuildWoodland()
     FRandomStream rng(1389);
     TArray<TArray<FTransform>> stands;
     stands.SetNum(Woodland.Num());
+    const int Mature=FMath::Min(6,Woodland.Num());
     for (int i=-40;i<=73;++i)
     for (int j=-54;j<=54;++j)
     {
@@ -168,12 +180,43 @@ void ATidalBasin::BuildWoodland()
         const float size = rng.FRandRange(.43f,1.26f);
         const float width = size*rng.FRandRange(.87f,1.24f);
         const FRotator tilt(rng.FRandRange(-6,6),rng.FRandRange(0,360),rng.FRandRange(-5,5));
-        const int species=rng.RandRange(0,Woodland.Num()-1);
+        const int species=rng.RandRange(0,Mature-1);
         if (dx>320 && FMath::Abs(y-Tide::ValleyCentre(dx))<6) continue;
         const float z=BedHeight(x,y);
         if (z<LowLevel-4 || FMath::Abs(BedHeight(x+1,y)-z)>.65f ||
             FMath::Abs(BedHeight(x,y+1)-z)>.65f) continue;
-        stands[species].Emplace(tilt,FVector(x,y,z-.24f)*100,FVector(width,width,size));
+        const float scale=1+.43f*(1-FMath::SmoothStep(100.f,275.f,FVector2f(dx,y).Size()));
+        stands[species].Emplace(tilt,FVector(x,y,z-.32f*scale)*100,FVector(width,width,size)*scale);
+    }
+    // A younger stand between the old trees. Keep a continuous walking
+    // line, with windows across the bends into the deeper valley.
+    FRandomStream thicket(7729);
+    TArray<FVector2f> stems;
+    for (const auto& group:stands)
+        for (const FTransform& tree:group)
+        {
+            const FVector p=tree.GetLocation()*.01;
+            if (p.X>820 && p.X<1040 && FMath::Abs(p.Y)<140) stems.Emplace(p.X,p.Y);
+        }
+    for (int i=0;i<4250;++i)
+    {
+        const float d=thicket.FRandRange(11,209), y=thicket.FRandRange(-114,123);
+        const float x=820+d, side=FMath::Abs(y-Spur(d));
+        if (side<5.8f || (d<35 && FMath::Abs(y)<9) || (d>175 && side>80)) continue;
+        const float grove=FMath::PerlinNoise2D({x/31,y/23});
+        if (thicket.FRand()>.69f+.63f*grove) continue;
+        const float z=BedHeight(x,y);
+        if (z<LowLevel-2 || FMath::Abs(BedHeight(x+1,y)-z)>.59f ||
+            FMath::Abs(BedHeight(x,y+1)-z)>.59f) continue;
+        const FVector2f pos(x,y);
+        const float spacing=thicket.FRandRange(3.15f,4.85f);
+        if (stems.ContainsByPredicate([&](FVector2f p){return (p-pos).SizeSquared()<spacing*spacing;})) continue;
+        stems.Add(pos);
+        const int species=thicket.RandRange(0,Woodland.Num()-1);
+        const float size=thicket.FRandRange(.44f,1.16f);
+        const float width=size*thicket.FRandRange(.55f,.84f);
+        const FRotator lean(thicket.FRandRange(-9,9),thicket.FRandRange(0,360),thicket.FRandRange(-9,9));
+        stands[species].Emplace(lean,FVector(x,y,z-.25f)*100,FVector(width,width,size));
     }
     // Sparse outer groves follow the lower slopes and leave the summits bare.
     for (int i=0;i<26000;++i)
@@ -187,7 +230,7 @@ void ATidalBasin::BuildWoodland()
             FMath::Abs(BedHeight(x,y+6)-z)>2) continue;
         const float size=rng.FRandRange(.73f,1.68f);
         const FRotator tilt(0,rng.FRandRange(0,360),rng.FRandRange(-9,9));
-        stands[rng.RandRange(0,Woodland.Num()-1)].Emplace(tilt,FVector(x,y,z-.58f)*100,FVector(size));
+        stands[rng.RandRange(0,Mature-1)].Emplace(tilt,FVector(x,y,z-.58f)*100,FVector(size));
     }
     auto plant=[this](UStaticMesh* mesh,const TArray<FTransform>& instances,bool solid)
     {

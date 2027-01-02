@@ -42,3 +42,4 @@ Record each AI tool and what it contributed. For third-party work, include the a
   - silver.jpg — [Mackerels 2011 by Tvabutzku1234](https://commons.wikimedia.org/wiki/File:Mackerels_2011.jpg)
   - bream.jpg — [Pagrus major ioworld by タウナギ](https://commons.wikimedia.org/wiki/File:Pagrus_major_ioworld.jpg)
   - river.jpg — [Salmo trutta fario by Robermix](https://commons.wikimedia.org/wiki/File:Salmo_trutta_fario.jpg)
+- 2027-01-02 — OpenAI Codex rebuilt the woodland geometry, distribution, bank relief and wet bark materials. Poly Haven CC0 [Bark Brown 01 by Rob Tuytel](https://polyhaven.com/a/bark_brown_01) and [Bark Willow by Dimitrios Savva and Dario Barresi](https://polyhaven.com/a/bark_willow). Tinted, desaturated and varied roughness at the roots. For reimport use the 2K JPG maps in Builds named bark_brown_01_{diff,nor_dx,rough}.jpg and bark_willow_{diff,nor_dx,rough}.jpg. No attribution required.
